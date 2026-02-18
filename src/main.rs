@@ -63,7 +63,11 @@ fn render_markdown(src: &str) -> String {
     let parser = MdParser::new_ext(src, opts);
     let mut out = String::new();
     html::push_html(&mut out, parser);
-    out
+    out.replace(
+        r#"<pre><code class="language-mermaid">"#,
+        r#"<pre class="mermaid">"#,
+    )
+    .replace(r#"</code></pre>"#, r#"</pre>"#)
 }
 
 const LIVE_RELOAD_JS: &str = r#"<script>
@@ -101,12 +105,14 @@ fn full_page(title: &str, body: &str) -> String {
       }},
     }}
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
 </head>
 <body class="bg-white text-gray-900 min-h-screen">
   <div class="max-w-5xl mx-auto px-6 py-12">
     {body}
   </div>
   {LIVE_RELOAD_JS}
+  <script>mermaid.initialize({{ startOnLoad: true, theme: "default" }});</script>
 </body>
 </html>"#
     )
