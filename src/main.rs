@@ -5,11 +5,11 @@ use axum::{
     routing::get,
 };
 use clap::Parser;
+use ignore::WalkBuilder;
 use notify::{Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use pulldown_cmark::{Options, Parser as MdParser, html};
 use std::{net::TcpListener, path::PathBuf, sync::Arc};
 use tokio::sync::{RwLock, broadcast};
-use ignore::WalkBuilder;
 
 // ─── CLI ─────────────────────────────────────────────────────────────────────
 
@@ -43,7 +43,6 @@ fn find_markdown_files(root: &PathBuf) -> Vec<PathBuf> {
         .git_exclude(false)
         .require_git(false)
         .build()
-        .into_iter()
         .filter_map(Result::ok)
         .filter(|e: &ignore::DirEntry| e.file_type().is_some_and(|ft| ft.is_file()))
         .filter(|e: &ignore::DirEntry| {
@@ -229,7 +228,7 @@ async fn handle_livereload_socket(mut socket: WebSocket, mut rx: broadcast::Rece
 
 // ─── Main ────────────────────────────────────────────────────────────────────
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> anyhow::Result<()> {
     let args = Args::parse();
 
