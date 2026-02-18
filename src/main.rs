@@ -9,7 +9,7 @@ use notify::{Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use pulldown_cmark::{Options, Parser as MdParser, html};
 use std::{net::TcpListener, path::PathBuf, sync::Arc};
 use tokio::sync::{RwLock, broadcast};
-use walkdir::WalkDir;
+use ignore::WalkBuilder;
 
 // ─── CLI ─────────────────────────────────────────────────────────────────────
 
@@ -35,16 +35,22 @@ struct AppState {
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 fn find_markdown_files(root: &PathBuf) -> Vec<PathBuf> {
-    WalkDir::new(root)
+    WalkBuilder::new(root)
+        .hidden(true)
+        .git_ignore(true)
+        .git_global(false)
+        .git_exclude(false)
+        .require_git(false)
+        .build()
         .into_iter()
-        .filter_map(|e| e.ok())
-        .filter(|e| {
-            e.file_type().is_file()
-                && e.path()
-                    .extension()
-                    .is_none_or(|ext| ext.eq_ignore_ascii_case("md"))
+        .filter_map(Result::ok)
+        .filter(|e: &ignore::DirEntry| e.file_type().is_some_and(|ft| ft.is_file()))
+        .filter(|e: &ignore::DirEntry| {
+            e.path()
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("md"))
         })
-        .map(|e| e.into_path())
+        .map(|e: ignore::DirEntry| e.into_path())
         .collect()
 }
 

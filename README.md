@@ -1,3 +1,0 @@
-- Ignore hidden files and directories
-- Ignore everything non markdown
-- Only update the files changes

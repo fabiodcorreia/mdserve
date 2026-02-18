@@ -16,6 +16,6 @@ axum = { version = "0.8", features = ["ws"] }
 pulldown-cmark = "0.13"
 notify = "8"
 open = "5"
-walkdir = "2"
+ignore = "0.4"
 clap = { version = "4", features = ["derive"] }
 anyhow = "1"
