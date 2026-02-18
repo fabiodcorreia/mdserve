@@ -16,7 +16,8 @@ use ignore::WalkBuilder;
 #[derive(Parser)]
 #[command(
     name = "mdserve",
-    about = "Serve a directory of markdown files as HTML"
+    about = "Serve a directory of markdown files as HTML",
+    version
 )]
 struct Args {
     /// Root directory to scan for markdown files
