@@ -112,7 +112,25 @@ fn full_page(title: &str, body: &str) -> String {
     {body}
   </div>
   {LIVE_RELOAD_JS}
-  <script>mermaid.initialize({{ startOnLoad: true, theme: "default" }});</script>
+  <script>
+    function initMermaid() {{
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = isDark ? 'dark' : 'default';
+      mermaid.initialize({{ 
+        startOnLoad: true, 
+        theme: theme,
+        themeVariables: isDark ? {{
+          primaryTextColor: '#fff',
+          primaryColor: '#666',
+          noteBkgColor: '#2d2d2d',
+          noteTextColor: '#fff'
+        }} : {{}}
+      }});
+    }}
+    window.matchMedia('(prefers-color-scheme: dark)')
+      .addEventListener('change', initMermaid);
+    initMermaid();
+  </script>
 </body>
 </html>"#
     )
